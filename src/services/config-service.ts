@@ -36,9 +36,10 @@ const generateConfigKeyInProcessEnv = (configKey: keyof ConfigData) => {
   return configKeyInProcessEnv;
 };
 
-const setConfigDataInProcessEnv = (data: ConfigData) => {
+const setConfigDataInProcessEnv = (data: ConfigData, preserveExisting = false) => {
   for (const [key, value] of Object.entries(data)) {
     const configKeyInProcessEnv = generateConfigKeyInProcessEnv(key as keyof ConfigData);
+    if (preserveExisting && process.env[configKeyInProcessEnv]) continue;
     process.env[configKeyInProcessEnv] = value;
   }
 };
@@ -75,7 +76,8 @@ export const ConfigService = {
 
   loadConfigToProcessEnv(directoryPath: string, fileName = CONFIG_NAME) {
     const data = readConfig(directoryPath, fileName);
-    setConfigDataInProcessEnv(data);
+    // environment variables that are already set take precedence over the config file
+    setConfigDataInProcessEnv(data, true);
 
     return data;
   },
