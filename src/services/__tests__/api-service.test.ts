@@ -20,6 +20,17 @@ jest.mock('services/env-service', () => ({
 }));
 
 describe('ApiService', () => {
+  it('should not override the default HTTPS agent so TLS certificates are verified', async () => {
+    mockedAxios.request.mockResolvedValue({ data: {}, headers: {} } as AxiosResponse);
+
+    await execute({ url: '/test', method: HttpMethodTypes.GET });
+
+    const requestConfig = mockedAxios.request.mock.calls.at(-1)?.[0];
+    expect(requestConfig).toBeDefined();
+    expect(requestConfig).not.toHaveProperty('httpsAgent');
+    expect(requestConfig).not.toHaveProperty('httpAgent');
+  });
+
   it('should throw HttpError with helpful token message for invalid token', async () => {
     const mockResponse = {
       status: 406,
