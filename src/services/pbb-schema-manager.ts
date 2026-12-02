@@ -1,6 +1,3 @@
-import crypto from 'node:crypto';
-import https from 'node:https';
-
 import axios from 'axios';
 
 import { platformBuildingBlocksSchemasUrl } from 'consts/urls';
@@ -52,15 +49,9 @@ class PbbSchemaManager {
   private async fetchSchemas(): Promise<void> {
     try {
       const url = appsUrlBuilder(platformBuildingBlocksSchemasUrl());
-      const httpsAgent = new https.Agent({
-        secureOptions: crypto.constants.SSL_OP_LEGACY_SERVER_CONNECT,
-        rejectUnauthorized: false,
-      });
-
       const response = await axios.get<PbbSchemaEntry[]>(url, {
         timeout: FETCH_TIMEOUT_IN_MS,
         headers: { Accept: 'application/json' },
-        httpsAgent,
       });
 
       const schemas = Array.isArray(response.data) ? response.data : [];
