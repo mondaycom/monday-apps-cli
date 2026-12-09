@@ -1,6 +1,6 @@
 {
   "name": "@mondaycom/apps-cli",
-  "version": "4.10.6-beta.0",
+  "version": "4.11.3",
   "description": "A cli tool to manage apps (and monday-code projects) in monday.com",
   "author": "monday.com Apps Team",
   "type": "module",
@@ -10,7 +10,10 @@
   "homepage": "https://github.com/mondaycom/monday-apps-cli",
   "license": "MIT",
   "main": "dist/index.js",
-  "repository": "mondaycom/monday-apps-cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mondaycom/monday-apps-cli.git"
+  },
   "files": [
     "/bin",
     "/dist",
@@ -81,7 +84,7 @@
     "pino": "^8.14.1",
     "pino-pretty": "^10.0.1",
     "postinstall-postinstall": "^2.1.0",
-    "pusher-js": "^8.0.1",
+    "pusher-js": "~8.4.3",
     "update-notifier": "^6.0.2",
     "zod": "^3.20.2"
   },

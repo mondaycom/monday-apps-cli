@@ -1,6 +1,3 @@
-import crypto from 'node:crypto';
-import https from 'node:https';
-
 import axios, { AxiosError } from 'axios';
 import { default as axiosRetry, isIdempotentRequestError, isNetworkError } from 'axios-retry';
 import { ZodObject } from 'zod/lib/types';
@@ -109,13 +106,7 @@ export async function execute<T extends BaseResponseHttpMetaData>(
   const headersWithToken = { ...headers, Authorization: accessToken };
   const baseURL = getAppsDomain();
   try {
-    const httpsAgent = new https.Agent({
-      secureOptions: crypto.constants.SSL_OP_LEGACY_SERVER_CONNECT,
-      rejectUnauthorized: false,
-    });
-
     const response = await axios.request<T>({
-      httpsAgent,
       method,
       baseURL,
       url,
