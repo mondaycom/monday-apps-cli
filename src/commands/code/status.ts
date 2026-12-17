@@ -13,23 +13,38 @@ import { addRegionToFlags, chooseRegionIfNeeded, getRegionFromString } from 'uti
 
 const DEBUG_TAG = 'code_status';
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  nodejs: 'Node.js',
+  python: 'Python',
+  java: 'Java',
+  dotnet: '.NET',
+  php: 'PHP',
+  ruby: 'Ruby',
+  go: 'Go',
+};
+
 const printDeploymentStatus = (
   appVersionId: number,
-  deploymentStatus: Pick<AppVersionDeploymentStatus, 'deployment' | 'status' | 'error'>,
+  deploymentStatus: Pick<AppVersionDeploymentStatus, 'deployment' | 'status' | 'error' | 'runtime'>,
 ) => {
-  const { deployment, status, error } = deploymentStatus;
+  const { deployment, status, error, runtime } = deploymentStatus;
   const url = deployment?.url || 'none';
   const liveUrl = deployment?.liveUrl;
   const errorMessage: string | undefined = error?.message;
+  const runtimeName = runtime && `${LANGUAGE_NAMES[runtime.language] ?? runtime.language} ${runtime.version}`;
   const tableData = {
     id: appVersionId,
     status,
     url,
     ...(liveUrl && { liveUrl }),
-    ...(errorMessage && { errorMessage }),
+    ...(runtimeName && { runtime: runtimeName }),
   };
 
-  logger.table([tableData]);
+  // Transposed (one field per row) and the error printed below it, so long values don't overflow the terminal
+  logger.table(tableData);
+  if (errorMessage) {
+    logger.error(errorMessage.trim());
+  }
 };
 
 export default class Status extends AuthenticatedCommand {
