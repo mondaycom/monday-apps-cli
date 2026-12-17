@@ -38,10 +38,13 @@ const printDeploymentStatus = (
     url,
     ...(liveUrl && { liveUrl }),
     ...(runtimeName && { runtime: runtimeName }),
-    ...(errorMessage && { errorMessage }),
   };
 
-  logger.table([tableData]);
+  // Transposed (one field per row) and the error printed below it, so long values don't overflow the terminal
+  logger.table(tableData);
+  if (errorMessage) {
+    logger.error(errorMessage.trim());
+  }
 };
 
 export default class Status extends AuthenticatedCommand {
