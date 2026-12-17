@@ -89,6 +89,12 @@ export const appVersionDeploymentStatusSchema = z
       })
       .optional(),
     securityScanResults: securityScanSchema.optional(),
+    runtime: z
+      .object({
+        language: z.string(),
+        version: z.string(),
+      })
+      .optional(),
   })
   .merge(baseResponseHttpMetaDataSchema);
 
