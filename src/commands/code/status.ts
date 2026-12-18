@@ -1,4 +1,5 @@
 import { Flags } from '@oclif/core';
+import chalk from 'chalk';
 import { StatusCodes } from 'http-status-codes';
 
 import { AuthenticatedCommand } from 'commands-base/authenticated-command';
@@ -8,6 +9,7 @@ import { getAppVersionDeploymentStatus } from 'services/push-service';
 import { getMondayCodeBuild } from 'src/services/app-builds-service';
 import { HttpError } from 'types/errors';
 import { AppVersionDeploymentStatus } from 'types/services/push-service';
+import { renderKeyValueTable } from 'utils/key-value-table';
 import logger from 'utils/logger';
 import { addRegionToFlags, chooseRegionIfNeeded, getRegionFromString } from 'utils/region';
 
@@ -33,18 +35,15 @@ const printDeploymentStatus = (
   const errorMessage: string | undefined = error?.message;
   const runtimeName = runtime && `${LANGUAGE_NAMES[runtime.language] ?? runtime.language} ${runtime.version}`;
   const tableData = {
-    id: appVersionId,
+    appVersionId,
     status,
     url,
     ...(liveUrl && { liveUrl }),
     ...(runtimeName && { runtime: runtimeName }),
+    ...(errorMessage && { error: errorMessage }),
   };
 
-  // Transposed (one field per row) and the error printed below it, so long values don't overflow the terminal
-  logger.table(tableData);
-  if (errorMessage) {
-    logger.error(errorMessage.trim());
-  }
+  console.log(renderKeyValueTable(tableData, { valueColors: { error: chalk.red } }));
 };
 
 export default class Status extends AuthenticatedCommand {
