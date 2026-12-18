@@ -1,4 +1,5 @@
 import { Flags } from '@oclif/core';
+import chalk from 'chalk';
 import { StatusCodes } from 'http-status-codes';
 
 import { AuthenticatedCommand } from 'commands-base/authenticated-command';
@@ -8,28 +9,41 @@ import { getAppVersionDeploymentStatus } from 'services/push-service';
 import { getMondayCodeBuild } from 'src/services/app-builds-service';
 import { HttpError } from 'types/errors';
 import { AppVersionDeploymentStatus } from 'types/services/push-service';
+import { renderKeyValueTable } from 'utils/key-value-table';
 import logger from 'utils/logger';
 import { addRegionToFlags, chooseRegionIfNeeded, getRegionFromString } from 'utils/region';
 
 const DEBUG_TAG = 'code_status';
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  nodejs: 'Node.js',
+  python: 'Python',
+  java: 'Java',
+  dotnet: '.NET',
+  php: 'PHP',
+  ruby: 'Ruby',
+  go: 'Go',
+};
+
 const printDeploymentStatus = (
   appVersionId: number,
-  deploymentStatus: Pick<AppVersionDeploymentStatus, 'deployment' | 'status' | 'error'>,
+  deploymentStatus: Pick<AppVersionDeploymentStatus, 'deployment' | 'status' | 'error' | 'runtime'>,
 ) => {
-  const { deployment, status, error } = deploymentStatus;
+  const { deployment, status, error, runtime } = deploymentStatus;
   const url = deployment?.url || 'none';
   const liveUrl = deployment?.liveUrl;
   const errorMessage: string | undefined = error?.message;
+  const runtimeName = runtime && `${LANGUAGE_NAMES[runtime.language] ?? runtime.language} ${runtime.version}`;
   const tableData = {
-    id: appVersionId,
+    appVersionId,
     status,
     url,
     ...(liveUrl && { liveUrl }),
-    ...(errorMessage && { errorMessage }),
+    ...(runtimeName && { runtime: runtimeName }),
+    ...(errorMessage && { error: errorMessage }),
   };
 
-  logger.table([tableData]);
+  console.log(renderKeyValueTable(tableData, { valueColors: { error: chalk.red } }));
 };
 
 export default class Status extends AuthenticatedCommand {
