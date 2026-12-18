@@ -31,6 +31,14 @@ describe('mondaycodercSchema Validation', () => {
     expect(() => mondaycodercSchema.parse(data)).toThrow('Invalid RUNTIME_VERSION');
   });
 
+  it.each(['18.20.8', '22.23.4', '24.22.1', '26.15.0'])(
+    'should leave Node.js RUNTIME_VERSION %s to the server-side check',
+    version => {
+      const data = { RUNTIME: 'Node.js', RUNTIME_VERSION: version };
+      expect(() => mondaycodercSchema.parse(data)).not.toThrow();
+    },
+  );
+
   it('should invalidate an Unsupported Runtime', () => {
     const data = { RUNTIME: 'Invalid', RUNTIME_VERSION: '1.0.0' };
     expect(() => mondaycodercSchema.parse(data)).toThrow('Invalid Runtime');

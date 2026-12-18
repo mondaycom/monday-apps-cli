@@ -61,17 +61,6 @@ export const mondaycodercSchema = z
         return true;
       }
 
-      if (data.RUNTIME === 'Node.js') {
-        // See here https://nodejs.org/en/about/previous-releases
-        if (!/^(18|20|22)\.\d+\.\d+$/.test(data.RUNTIME_VERSION || '')) {
-          throw new Error(
-            'Invalid RUNTIME_VERSION for Node.js  in .mondaycoderc. Allowed versions are 18.x.x, 20.x.x, 22.x.x',
-          );
-        }
-
-        return true;
-      }
-
       if (data.RUNTIME === 'NETCore') {
         // See here https://dotnet.microsoft.com/en-us/download/dotnet
         if (!/^(6|8)\.\d+$/.test(data.RUNTIME_VERSION || '')) {
